@@ -1,0 +1,2803 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Анкета клиента</title>
+    <style>
+      :root {
+        --background: #f8fafc;
+        --foreground: #111827;
+        --card: #ffffff;
+        --primary: #22c55e;
+        --primary-foreground: #ffffff;
+        --secondary: #f5f7fb;
+        --secondary-foreground: #111827;
+        --muted: #f5f7fb;
+        --muted-foreground: #6b7280;
+        --accent: #eef2f7;
+        --accent-foreground: #111827;
+        --destructive: #ef4444;
+        --border: #e5e7eb;
+        --input: #e5e7eb;
+        --ring: #cbd5f5;
+        --radius: 0.625rem;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        overflow: hidden;
+        background: var(--background);
+        color: var(--foreground);
+        font-family:
+          "Nunito Sans",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app-shell {
+        display: flex;
+        /* height: 100dvh; */
+        min-height: 100dvh;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--background);
+        color: var(--foreground);
+      }
+
+      .webview-main {
+        min-height: 0;
+        width: 100%;
+        flex: 1;
+        overflow: hidden;
+        background: var(--background);
+      }
+
+      .page {
+        display: flex;
+        min-height: 100dvh;
+        width: 100%;
+        max-width: 72rem;
+        margin: 0 auto;
+        flex-direction: column;
+        gap: 0.5rem;
+        overflow: hidden;
+        padding: clamp(0.35rem, 1.2vh, 0.75rem) clamp(0.5rem, 1.4vw, 1.25rem);
+      }
+
+      .header,
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        background: var(--card);
+        box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+      }
+
+      .header {
+        flex-shrink: 0;
+        padding: clamp(0.35rem, 1vh, 0.5rem) clamp(0.5rem, 1vw, 0.75rem);
+      }
+
+      .header-top {
+        display: flex;
+        min-width: 0;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .logo-box {
+        display: flex;
+        width: 2.25rem;
+        height: 2.25rem;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgb(229 231 235 / 0.6);
+        border-radius: 0.75rem;
+        background: rgb(245 247 251 / 0.3);
+      }
+
+      .logo-box svg {
+        width: 1.25rem;
+        height: 1.25rem;
+      }
+
+      .title-wrap {
+        min-width: 0;
+        flex: 1;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      .header h1 {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 1rem;
+        line-height: 1.35rem;
+        font-weight: 600;
+      }
+
+      .header-subtitle {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--muted-foreground);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+      }
+
+      .context-row {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 0.375rem;
+        margin-top: 0.25rem;
+        overflow: hidden;
+      }
+
+      .context-chip {
+        max-width: 13rem;
+        flex-shrink: 0;
+        overflow: hidden;
+        border: 1px solid rgb(229 231 235 / 0.7);
+        border-radius: 9999px;
+        background: rgb(245 247 251 / 0.45);
+        padding: 0.125rem 0.5rem;
+        color: var(--muted-foreground);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.6875rem;
+        line-height: 1.25rem;
+      }
+
+      .recording-badge {
+        flex-shrink: 0;
+        border: 1px solid rgb(34 197 94 / 0.25);
+        border-radius: 9999px;
+        background: rgb(34 197 94 / 0.1);
+        color: var(--primary);
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 600;
+      }
+
+      .status-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+      }
+
+      .info-card {
+        min-width: 0;
+        border: 1px solid rgb(229 231 235 / 0.6);
+        border-radius: 0.375rem;
+        background: rgb(245 247 251 / 0.2);
+        padding: 0.25rem 0.5rem;
+      }
+
+      .info-card.accent {
+        border-color: rgb(34 197 94 / 0.25);
+        background: rgb(34 197 94 / 0.05);
+      }
+
+      .info-label {
+        color: var(--muted-foreground);
+        font-size: 0.6875rem;
+        line-height: 1rem;
+      }
+
+      .info-value {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--foreground);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+      }
+
+      .info-value.muted {
+        color: var(--muted-foreground);
+      }
+
+      .info-value.mono {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", monospace;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .card-header {
+        display: grid;
+        gap: 0.25rem;
+        padding: 1rem 1rem 0.75rem;
+      }
+
+      .card-title {
+        color: var(--foreground);
+        font-size: 1.125rem;
+        line-height: 1.75rem;
+        font-weight: 600;
+      }
+
+      .card-title.large {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+      }
+
+      .card-title.icon-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .card-description {
+        color: var(--muted-foreground);
+        font-size: 0.875rem;
+        line-height: 1.35rem;
+      }
+
+      .card-content {
+        padding: 0 1rem 1rem;
+      }
+
+      .card-content.grid {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .wizard-grid > .card:not(.progress-card) {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+      }
+
+      .questions-grid {
+        display: grid;
+        min-height: 0;
+        flex: 1;
+        align-items: start;
+        grid-template-columns: repeat(var(--question-columns, 1), minmax(0, 1fr));
+        gap: 0.5rem;
+        overflow-y: auto;
+        padding-right: 0.25rem;
+      }
+
+      .questions-column {
+        display: grid;
+        grid-auto-rows: min-content;
+        gap: 0.5rem;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 2.5rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 1px solid transparent;
+        border-radius: 0.375rem;
+        padding: 0.5rem 1rem;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 600;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease,
+          opacity 0.15s ease;
+      }
+
+      .button:hover {
+        background: #16a34a;
+      }
+
+      .button.secondary {
+        border-color: var(--border);
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+      }
+
+      .button.secondary:hover {
+        background: var(--accent);
+        color: var(--accent-foreground);
+      }
+
+      .button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      .button svg,
+      .choice svg,
+      .step-item svg,
+      .icon {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+      }
+
+      .icon.success {
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--primary);
+      }
+
+      .wizard-grid {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .sticky-panel {
+        align-self: start;
+      }
+
+      .progress-content {
+        display: grid;
+        width: 100%;
+        gap: 0.25rem;
+        padding: 0.375rem 0.75rem 0;
+      }
+
+      .card .progress-content {
+        flex: 0 0 auto;
+      }
+
+      .progress-card {
+        flex: 0 0 auto;
+        width: 100%;
+        align-self: stretch;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .progress-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+      }
+
+      .progress-row strong {
+        font-weight: 500;
+      }
+
+      .progress-row span:last-child {
+        color: var(--muted-foreground);
+      }
+
+      .progress-track {
+        height: 0.25rem;
+        overflow: hidden;
+        border-radius: 9999px;
+        background: var(--muted);
+      }
+
+      .progress-bar {
+        height: 100%;
+        border-radius: 9999px;
+        background: var(--primary);
+        transition: width 0.2s ease;
+      }
+
+      .step-list {
+        display: grid;
+        grid-template-columns: repeat(var(--step-count, 10), minmax(0, 1fr));
+        gap: 0.375rem;
+        justify-content: center;
+        overflow: visible;
+        padding-bottom: 0;
+      }
+
+      .step-item {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        border: 1px solid var(--border);
+        border-radius: 0.375rem;
+        padding: 0.375rem 0.625rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
+        line-height: 1.05;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+
+      @media (max-width: 767px) {
+        .page {
+          gap: 0.35rem;
+          padding: 0.35rem;
+        }
+
+        .header {
+          padding: 0.4rem 0.5rem;
+        }
+
+        .header-top {
+          gap: 0.5rem;
+          align-items: center;
+        }
+
+        .logo-box {
+          width: 1.875rem;
+          height: 1.875rem;
+          border-radius: 0.5rem;
+        }
+
+        .context-row {
+          display: none;
+        }
+
+        .recording-badge {
+          padding: 0.2rem 0.4rem;
+          font-size: 0.6875rem;
+        }
+
+        .step-list {
+          display: flex;
+          gap: 0.25rem;
+          justify-content: flex-start;
+          overflow-x: auto;
+          padding-bottom: 0.125rem;
+        }
+
+        .step-item {
+          width: auto;
+          min-width: max-content;
+          padding: 0.3rem 0.45rem;
+          font-size: 0.6875rem;
+        }
+
+        .wizard-card-head {
+          padding: 0.45rem 0.5rem;
+        }
+
+        .card-title.large {
+          font-size: 1rem;
+          line-height: 1.25rem;
+        }
+
+        .card-content {
+          padding: 0 0.5rem 0.5rem;
+        }
+
+        .questions-grid {
+          gap: 0.375rem;
+          overflow-y: auto;
+          padding-right: 0;
+        }
+
+        .questions-column {
+          gap: 0.375rem;
+        }
+
+        .question {
+          padding: 0.5rem;
+        }
+
+        .actions {
+          gap: 0.375rem;
+        }
+
+        .button {
+          min-height: 2.25rem;
+          padding: 0.375rem 0.75rem;
+        }
+      }
+
+      .step-item.current {
+        border-color: var(--primary);
+        background: rgb(34 197 94 / 0.1);
+        color: var(--primary);
+      }
+
+      .step-item.done {
+        background: rgb(245 247 251 / 0.5);
+        color: var(--foreground);
+      }
+
+      .step-item.missing {
+        border-color: #facc15;
+        background: #fefce8;
+        color: #854d0e;
+      }
+
+      .missing-count {
+        border-radius: 9999px;
+        background: #fde68a;
+        color: #713f12;
+        padding: 0.0625rem 0.3125rem;
+        font-size: 0.625rem;
+        line-height: 1;
+      }
+
+      .step-number {
+        display: grid;
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+        place-items: center;
+        border: 1px solid currentColor;
+        border-radius: 9999px;
+        font-size: 0.625rem;
+        line-height: 1;
+      }
+
+      .step-title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .wizard-card-head {
+        display: flex;
+        flex-shrink: 0;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+      }
+
+      .wizard-card-head-meta {
+        min-width: 0;
+      }
+
+      .wizard-card-head .card-description {
+        margin-bottom: 0.125rem;
+      }
+
+      .badge {
+        display: inline-flex;
+        width: fit-content;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 9999px;
+        padding: 0.125rem 0.625rem;
+        background: var(--card);
+        color: var(--foreground);
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 600;
+      }
+
+      .question {
+        display: grid;
+        gap: 0.375rem;
+        border: 1px solid rgb(229 231 235 / 0.6);
+        border-radius: 0.5rem;
+        background: rgb(245 247 251 / 0.2);
+        padding: 0.625rem;
+      }
+
+      .question-group {
+        display: grid;
+        gap: 0.625rem;
+        border: 1px solid rgb(229 231 235 / 0.6);
+        border-radius: 0.5rem;
+        background: rgb(245 247 251 / 0.2);
+        padding: 0.625rem;
+      }
+
+      .question.embedded {
+        border: 0;
+        border-top: 1px solid rgb(229 231 235 / 0.75);
+        border-radius: 0;
+        background: transparent;
+        padding: 0.625rem 0 0;
+      }
+
+      .question.embedded:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      .question-label {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        color: var(--foreground);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 600;
+      }
+
+      .required {
+        color: var(--destructive);
+      }
+
+      .hint {
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
+        line-height: 1.25;
+      }
+
+      .input,
+      .select,
+      .textarea {
+        width: 100%;
+        min-height: 2.25rem;
+        border: 1px solid var(--input);
+        border-radius: 0.375rem;
+        background: var(--card);
+        color: var(--foreground);
+        padding: 0.375rem 0.625rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        outline: none;
+        box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      .textarea {
+        min-height: 4rem;
+        resize: none;
+      }
+
+      .input:focus,
+      .select:focus,
+      .textarea:focus {
+        border-color: var(--ring);
+        box-shadow: 0 0 0 3px rgb(203 213 245 / 0.5);
+      }
+
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: 0.375rem;
+      }
+
+      .choice {
+        display: inline-flex;
+        width: 100%;
+        min-width: 0;
+        min-height: 2rem;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.375rem;
+        border: 1px solid var(--input);
+        border-radius: 0.375rem;
+        background: var(--card);
+        color: var(--foreground);
+        padding: 0.375rem 0.625rem;
+        text-align: left;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 400;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+
+      .choice-icon {
+        display: inline-flex;
+        width: 1rem;
+        height: 1rem;
+        flex: 0 0 1rem;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .choice-icon.empty {
+        opacity: 0;
+      }
+
+      .choices-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: 0.375rem;
+      }
+
+      .choices-grid .choice {
+        width: 100%;
+        min-width: 0;
+        justify-content: flex-start;
+      }
+
+      .phone-input {
+        min-width: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .phone-field {
+        display: flex;
+        width: 100%;
+        min-height: 2.25rem;
+        align-items: center;
+        border: 1px solid var(--input);
+        border-radius: 0.375rem;
+        background: var(--card);
+        box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      .phone-field:focus-within {
+        border-color: var(--ring);
+        box-shadow: 0 0 0 3px rgb(203 213 245 / 0.5);
+      }
+
+      .phone-prefix {
+        flex: 0 0 auto;
+        padding-left: 0.625rem;
+        color: var(--foreground);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+      }
+
+      .phone-field .phone-input {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        padding-left: 0.25rem;
+      }
+
+      .phone-field .phone-input:focus {
+        box-shadow: none;
+      }
+
+      .choice:hover {
+        background: var(--accent);
+        color: var(--accent-foreground);
+      }
+
+      .choice.selected {
+        border-color: var(--primary);
+        background: rgb(34 197 94 / 0.1);
+        color: var(--primary);
+      }
+
+      .boolean-label {
+        display: flex;
+        min-height: 2.5rem;
+        align-items: center;
+        gap: 0.75rem;
+        border: 1px solid var(--input);
+        border-radius: 0.375rem;
+        background: var(--card);
+        padding: 0.5rem 0.75rem;
+        color: var(--foreground);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+      }
+
+      .checkbox {
+        width: 1rem;
+        height: 1rem;
+        accent-color: var(--primary);
+      }
+
+      .alert {
+        border: 1px solid rgb(239 68 68 / 0.4);
+        border-radius: 0.5rem;
+        background: rgb(239 68 68 / 0.06);
+        color: #991b1b;
+        padding: 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.35rem;
+      }
+
+      .missing-panel {
+        border: 1px solid #facc15;
+        border-radius: 0.5rem;
+        background: #fefce8;
+        color: #713f12;
+        padding: 0.5rem;
+        font-size: 0.8125rem;
+      }
+
+      .missing-panel-title {
+        margin-bottom: 0.375rem;
+        font-weight: 700;
+      }
+
+      .missing-list {
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      .missing-pager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        color: #854d0e;
+        font-size: 0.75rem;
+      }
+
+      .pager-actions {
+        display: flex;
+        gap: 0.25rem;
+      }
+
+      .button.tiny {
+        min-height: 1.75rem;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+      }
+
+      .missing-item {
+        border: 1px solid #fde68a;
+        border-radius: 0.375rem;
+        background: rgb(255 255 255 / 0.72);
+        padding: 0.5rem;
+        color: #713f12;
+        font-size: 0.75rem;
+      }
+
+      .missing-item-meta {
+        margin-bottom: 0.25rem;
+        color: #854d0e;
+        font-size: 0.6875rem;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+        flex-shrink: 0;
+        border-bottom: 1px solid var(--border);
+        padding: 0.5rem 0.75rem;
+      }
+
+      .actions .button {
+        min-width: 0;
+        overflow: hidden;
+        padding-right: 0.5rem;
+        padding-left: 0.5rem;
+        white-space: nowrap;
+      }
+
+      .actions .button span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (min-width: 640px) {
+        .button.fit {
+          width: fit-content;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .page {
+          padding-right: clamp(0.75rem, 1.4vw, 1.25rem);
+          padding-left: clamp(0.75rem, 1.4vw, 1.25rem);
+        }
+
+        .questions-grid {
+          --question-columns: 2;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .questions-grid {
+          --question-columns: 3;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <main class="webview-main">
+        <div class="page" id="app"></div>
+      </main>
+    </div>
+
+    <script>
+      const questionnaire = {
+        slug: "svet-demo",
+        name: "Анкета Свет",
+        questions: [
+          {
+            key: "client_name",
+            title: "Имя / ФИО клиента",
+            hint: "Уточните, как обращаться к клиенту.",
+            type: "text",
+            sort_order: 10,
+            is_required: false,
+            is_active: true,
+            config: { placeholder: "Введите имя клиента" },
+            metadata: {
+              step: { id: "client", order: 10, title: "Клиент" },
+            },
+          },
+          {
+            key: "client_gender",
+            title: "Пол клиента",
+            type: "select",
+            sort_order: 20,
+            is_required: false,
+            is_active: true,
+            config: { options: ["Мужчина", "Женщина", "Семья"] },
+            metadata: {
+              step: { id: "client", order: 10, title: "Клиент" },
+            },
+          },
+          {
+            key: "client_phone",
+            title: "Телефон клиента",
+            hint: "По телефону система проверит карточку клиента и создаст профиль, если его нет.",
+            type: "tel",
+            sort_order: 30,
+            is_required: false,
+            is_active: true,
+            config: { placeholder: "+7" },
+            metadata: {
+              step: { id: "client", order: 10, title: "Клиент" },
+            },
+          },
+          {
+            key: "rooms",
+            title: "Выберите помещения",
+            type: "checkbox",
+            sort_order: 50,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: [
+                "Зал",
+                "Спальня",
+                "Кухня",
+                "Дом",
+                "Детская",
+                "Холл / Коридор",
+                "Санузел",
+                "Улица",
+                "Офис",
+                "Прочее",
+              ],
+            },
+            metadata: {
+              step: {
+                id: "rooms",
+                order: 20,
+                title: "Помещения",
+              },
+            },
+          },
+          {
+            key: "same_ceiling_height",
+            title: "Высота потолков у всех комнат",
+            type: "radio",
+            sort_order: 60,
+            is_required: false,
+            is_active: true,
+            config: { options: ["Одинаковая", "Разная"] },
+            metadata: {
+              step: {
+                id: "ceiling",
+                order: 30,
+                title: "Высота потолков",
+              },
+            },
+          },
+          {
+            key: "same_ceiling_rooms",
+            title: "Высота потолков по помещениям",
+            hint: "Например: зал 3 м, кухня 2.8 м.",
+            type: "textarea",
+            sort_order: 70,
+            is_required: false,
+            is_active: true,
+            config: { placeholder: "Введите детали" },
+            visibility_rules: {
+              field: "same_ceiling_height",
+              equals: "Разная",
+            },
+            metadata: {
+              step: {
+                id: "ceiling",
+                order: 30,
+                title: "Высота потолков",
+              },
+            },
+          },
+          {
+            key: "ceiling_height_common",
+            title: "Общая высота потолков",
+            type: "number",
+            sort_order: 80,
+            is_required: false,
+            is_active: true,
+            config: { placeholder: "Введите значение" },
+            visibility_rules: {
+              field: "same_ceiling_height",
+              equals: "Одинаковая",
+            },
+            metadata: {
+              step: {
+                id: "ceiling",
+                order: 30,
+                title: "Высота потолков",
+              },
+            },
+          },
+          {
+            key: "area_m2",
+            title: "Квадратура по выбранным помещениям, м²",
+            type: "number",
+            sort_order: 90,
+            is_required: false,
+            is_active: true,
+            config: { placeholder: "Введите значение" },
+            metadata: {
+              step: {
+                id: "lighting",
+                order: 40,
+                title: "Освещение и квадратура",
+              },
+            },
+          },
+          {
+            key: "lighting_type",
+            title: "Тип освещения",
+            type: "checkbox",
+            sort_order: 100,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: ["Основное", "Дополнительное", "Акцентное"],
+            },
+            metadata: {
+              step: {
+                id: "lighting",
+                order: 40,
+                title: "Освещение и квадратура",
+              },
+            },
+          },
+          {
+            key: "has_extra_light",
+            title: "Дополнительное освещение?",
+            type: "radio",
+            sort_order: 110,
+            is_required: false,
+            is_active: true,
+            config: { options: ["Есть", "Нет"] },
+            metadata: {
+              step: {
+                id: "lighting",
+                order: 40,
+                title: "Освещение и квадратура",
+              },
+            },
+          },
+          {
+            key: "light_points",
+            title: "Сколько точек выведено",
+            hint: "Для выбранных помещений. Показывается только если есть дополнительное освещение.",
+            type: "select",
+            sort_order: 120,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "Своё значение",
+              ],
+            },
+            visibility_rules: {
+              field: "has_extra_light",
+              equals: "Есть",
+            },
+            metadata: {
+              step: {
+                id: "lighting",
+                order: 40,
+                title: "Освещение и квадратура",
+              },
+            },
+          },
+          {
+            key: "light_points_custom",
+            title: "Точки под доп. освещение",
+            type: "number",
+            sort_order: 130,
+            is_required: false,
+            is_active: true,
+            config: {
+              placeholder: "Введите количество",
+            },
+            visibility_rules: {
+              field: "light_points",
+              equals: "Своё значение",
+            },
+            metadata: {
+              step: {
+                id: "lighting",
+                order: 40,
+                title: "Освещение и квадратура",
+              },
+            },
+          },
+          {
+            key: "style_mode",
+            title: "Стиль помещения для комнат",
+            type: "radio",
+            sort_order: 140,
+            is_required: false,
+            is_active: true,
+            config: { options: ["Общий", "Раздельный"] },
+            metadata: {
+              step: {
+                id: "style",
+                order: 50,
+                title: "Стиль помещения",
+              },
+            },
+          },
+          {
+            key: "common_styles",
+            title: "Стиль помещения (общий)",
+            type: "checkbox",
+            sort_order: 150,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: [
+                "Американский",
+                "Арт-Деко",
+                "Барокко",
+                "Винтаж",
+                "Восточный",
+                "Индивидуальный",
+                "Кантри",
+                "Классика",
+                "Лофт",
+                "Минимализм",
+                "Модерн",
+                "Нео-классика",
+                "Прованс",
+                "Ретро",
+                "Современный",
+                "Скандинавский",
+                "Хай-тек",
+                "Эко",
+              ],
+            },
+            visibility_rules: {
+              field: "style_mode",
+              equals: "Общий",
+            },
+            metadata: {
+              step: {
+                id: "style",
+                order: 50,
+                title: "Стиль помещения",
+              },
+            },
+          },
+          {
+            key: "per_room_styles",
+            title: "Стиль для каждой комнаты",
+            hint: "Укажите стиль по каждой выбранной комнате. Например: зал - модерн, кухня - минимализм.",
+            type: "textarea",
+            sort_order: 160,
+            is_required: false,
+            is_active: true,
+            config: { placeholder: "Введите детали" },
+            visibility_rules: {
+              field: "style_mode",
+              equals: "Раздельный",
+            },
+            metadata: {
+              step: {
+                id: "style",
+                order: 50,
+                title: "Стиль помещения",
+              },
+            },
+          },
+          {
+            key: "goods",
+            title: "Категория товара",
+            type: "checkbox",
+            sort_order: 170,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: [
+                "Люстры",
+                "Бра",
+                "Подсветки",
+                "Светильники",
+                "Споты",
+                "Настольные лампы",
+                "Торшеры",
+                "Лампочки",
+                "Уличное освещение",
+                "Трековые системы",
+                "Светодиодная подсветка",
+                "Электроустановочные товары",
+                "Предметы интерьера",
+                "Офисное освещение",
+                "Комплектующие",
+              ],
+            },
+            metadata: {
+              step: {
+                id: "goods",
+                order: 60,
+                title: "Категории товаров",
+              },
+            },
+          },
+          {
+            key: "client_search_text",
+            title: "Укажите что искал клиент",
+            type: "textarea",
+            sort_order: 180,
+            is_required: false,
+            is_active: true,
+            config: { placeholder: "Введите детали" },
+            metadata: {
+              step: {
+                id: "goods",
+                order: 60,
+                title: "Категории товаров",
+              },
+            },
+          },
+          {
+            key: "age_range",
+            title: "Возраст клиента",
+            type: "radio",
+            sort_order: 190,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: ["25-35", "35-45", "45-55", "55 и старше"],
+            },
+            metadata: {
+              step: {
+                id: "profile",
+                order: 70,
+                title: "Профиль клиента",
+              },
+            },
+          },
+          {
+            key: "psychotype",
+            title: "Психотип",
+            type: "radio",
+            sort_order: 200,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: ["Визуал", "Аудиал", "Кинестетик", "Диджитал"],
+            },
+            metadata: {
+              step: {
+                id: "profile",
+                order: 70,
+                title: "Профиль клиента",
+              },
+            },
+          },
+          {
+            key: "companions_count",
+            title: "Сколько человек было с клиентом",
+            type: "radio",
+            sort_order: 210,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: ["Сам клиент", "1", "2", "3", "4", "5", "6", "Семья"],
+            },
+            metadata: {
+              step: {
+                id: "profile",
+                order: 70,
+                title: "Профиль клиента",
+              },
+            },
+          },
+          {
+            key: "companions_who",
+            title: "Кто был с клиентом",
+            type: "checkbox",
+            sort_order: 220,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: [
+                "Мужчина",
+                "Женщина",
+                "Бабушка",
+                "Дедушка",
+                "Ребенок",
+                "Парень",
+                "Девушка",
+              ],
+            },
+            visibility_rules: {
+              all: [
+                { field: "companions_count", filled: true },
+                { field: "companions_count", not_equals: "Сам клиент" },
+              ],
+            },
+            metadata: {
+              step: {
+                id: "profile",
+                order: 70,
+                title: "Профиль клиента",
+              },
+            },
+          },
+          {
+            key: "repair_stage",
+            title: "Стадия ремонта",
+            type: "radio",
+            sort_order: 230,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: [
+                "Задумка",
+                "Проект",
+                "Строительство",
+                "Черновая отделка",
+                "Чистовая отделка",
+                "Отопление",
+                "Без ремонта",
+              ],
+            },
+            metadata: {
+              step: {
+                id: "profile",
+                order: 70,
+                title: "Профиль клиента",
+              },
+            },
+          },
+          {
+            key: "source",
+            title: "Источник клиента",
+            type: "checkbox",
+            sort_order: 240,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: [
+                "Существующий клиент",
+                "Instagram",
+                "Интернет-магазин svet.kz",
+                "2ГИС",
+                "Витрина",
+                "Сертификат, полученный от партнера",
+                "По рекомендации партнера",
+                "Центр Красок #1",
+                "Таргетинг (реклама с Instagram)",
+                "Запрос на почту",
+                "Мастер класс Svet.kz",
+                "Мастер-класс (мероприятие)",
+                "Выставка",
+                "Контекстная реклама",
+                "Маркетплейс (Каспи/Халык)",
+                "Выставка HomeDeco",
+                "МК Voltum 13.03.2026",
+                "Инстаграм Майтони КЗ",
+                "Инстаграм Свет Абис Про",
+                "Интернет-магазин (только для svet.kz)",
+                "МК Outdoor 17.04.2026",
+                "Другое",
+              ],
+            },
+            metadata: {
+              step: {
+                id: "source",
+                order: 80,
+                title: "Источник клиента",
+              },
+            },
+          },
+          {
+            key: "delivery_type",
+            title: "Формат получения",
+            type: "radio",
+            sort_order: 250,
+            is_required: false,
+            is_active: true,
+            config: { options: ["Самовывоз", "Доставка"] },
+            metadata: {
+              step: {
+                id: "delivery",
+                order: 90,
+                title: "Получение заказа",
+              },
+            },
+          },
+          {
+            key: "self_pickup_action",
+            title: "Самовывоз",
+            hint: "Оформить корзину и выдать счёт.",
+            type: "boolean",
+            sort_order: 260,
+            is_required: false,
+            is_active: true,
+            config: {},
+            visibility_rules: {
+              field: "delivery_type",
+              equals: "Самовывоз",
+            },
+            metadata: {
+              step: {
+                id: "delivery",
+                order: 90,
+                title: "Получение заказа",
+              },
+            },
+          },
+          {
+            key: "delivery_address",
+            title: "Адрес доставки",
+            type: "textarea",
+            sort_order: 270,
+            is_required: false,
+            is_active: true,
+            config: { placeholder: "Введите адрес" },
+            visibility_rules: {
+              field: "delivery_type",
+              equals: "Доставка",
+            },
+            metadata: {
+              step: {
+                id: "delivery",
+                order: 90,
+                title: "Получение заказа",
+              },
+            },
+          },
+          {
+            key: "delivery_date",
+            title: "Дата доставки",
+            type: "date",
+            sort_order: 280,
+            is_required: false,
+            is_active: true,
+            config: {},
+            visibility_rules: {
+              field: "delivery_type",
+              equals: "Доставка",
+            },
+            metadata: {
+              step: {
+                id: "delivery",
+                order: 90,
+                title: "Получение заказа",
+              },
+            },
+          },
+          {
+            key: "delivery_time_window",
+            title: "Окно времени доставки",
+            type: "select",
+            sort_order: 290,
+            is_required: false,
+            is_active: true,
+            config: {
+              options: [
+                "09:00-10:00",
+                "10:00-11:00",
+                "11:00-12:00",
+                "12:00-13:00",
+                "13:00-14:00",
+                "14:00-15:00",
+                "15:00-16:00",
+                "16:00-17:00",
+                "17:00-18:00",
+                "18:00-19:00",
+                "19:00-20:00",
+              ],
+            },
+            visibility_rules: {
+              field: "delivery_type",
+              equals: "Доставка",
+            },
+            metadata: {
+              step: {
+                id: "delivery",
+                order: 90,
+                title: "Получение заказа",
+              },
+            },
+          },
+        ],
+      };
+
+      const state = {
+        service: null,
+        response: null,
+        answers: {},
+        activeStepIndex: 0,
+        visitedStepIndexes: [0],
+        finalValidationAttempted: false,
+        missingFieldPageIndex: 0,
+        currentReviewFieldIdentity: null,
+        stepError: null,
+      };
+
+      const app = document.getElementById("app");
+
+      function logoSvg() {
+        return `
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14.7901 8.89655L11.3743 22H16.5838L20 8.89655H14.7901Z" fill="url(#paint0_linear)" />
+                        <path d="M5 15.1034H10.2096L13.6257 2H8.41582L5 15.1034Z" fill="url(#paint1_linear)" />
+                        <defs>
+                            <linearGradient id="paint0_linear" x1="20" y1="12" x2="5" y2="12" gradientUnits="userSpaceOnUse">
+                                <stop offset="0.197115" stop-color="#A2F2A2" />
+                                <stop offset="0.7" stop-color="#14AA14" />
+                            </linearGradient>
+                            <linearGradient id="paint1_linear" x1="20" y1="12" x2="5" y2="12" gradientUnits="userSpaceOnUse">
+                                <stop offset="0.197115" stop-color="#A2F2A2" />
+                                <stop offset="0.7" stop-color="#14AA14" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                `;
+      }
+
+      function icon(name) {
+        const icons = {
+          play: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z" fill="currentColor"/></svg>',
+          check:
+            '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+          chevronLeft:
+            '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+          chevronRight:
+            '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        };
+
+        return icons[name] || "";
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function phoneDigits(value) {
+        return String(value ?? "")
+          .replace(/\D/g, "")
+          .slice(0, 11);
+      }
+
+      function normalizeKzPhone(value) {
+        const digits = phoneDigits(value);
+        if (digits.length === 10) return `7${digits}`;
+        if (digits.length === 11 && digits.startsWith("8"))
+          return `7${digits.slice(1)}`;
+        return digits;
+      }
+
+      function normalizeKzPhoneInput(value) {
+        let digits = String(value ?? "").replace(/\D/g, "");
+        if (digits.length > 10 && /^[78]/.test(digits)) {
+          digits = digits.slice(1);
+        }
+
+        const localDigits = digits.slice(0, 10);
+        return localDigits ? `7${localDigits}` : "";
+      }
+
+      function stripKzPrefix(value) {
+        const digits = String(value ?? "").replace(/\D/g, "");
+        return /^[78]/.test(digits) ? digits.slice(1) : digits;
+      }
+
+      function formatKzPhone(value) {
+        const digits = String(value ?? "").replace(/\D/g, "");
+        if (!digits) return "";
+        const normalized = digits.startsWith("8")
+          ? "7" + digits.slice(1)
+          : digits;
+        if (normalized === "7") return "+7";
+
+        const tail = normalized.startsWith("7")
+          ? normalized.slice(1)
+          : normalized;
+        if (!tail) return "+7";
+
+        const first = tail.slice(0, 3);
+        const second = tail.slice(3, 6);
+        const third = tail.slice(6, 8);
+        const fourth = tail.slice(8, 10);
+
+        let formatted = "+7";
+        if (first) formatted += ` (${first}`;
+        if (first.length === 3) formatted += ")";
+        if (second) formatted += ` ${second}`;
+        if (third) formatted += `-${third}`;
+        if (fourth) formatted += `-${fourth}`;
+        return formatted;
+      }
+
+      function isValidKzPhone(value) {
+        return /^7\d{10}$/.test(normalizeKzPhone(value));
+      }
+
+      function buildSteps() {
+        const groups = new Map();
+
+        questionnaire.questions
+          .filter((question) => question.is_active !== false)
+          .forEach((question, index) => {
+            const step = question.metadata?.step || {};
+            const id = step.id || "additional";
+            const title = step.title || "Дополнительно";
+            const order = Number.isFinite(Number(step.order))
+              ? Number(step.order)
+              : 100 + index / 1000;
+
+            if (!groups.has(id)) {
+              groups.set(id, {
+                id,
+                title,
+                order,
+                questions: [],
+              });
+            }
+
+            groups.get(id).questions.push(question);
+          });
+
+        const steps = [...groups.values()]
+          .map((step) => ({
+            ...step,
+            questions: step.questions.sort(
+              (left, right) =>
+                Number(left.sort_order || 0) - Number(right.sort_order || 0) ||
+                left.key.localeCompare(right.key),
+            ),
+          }))
+          .sort((left, right) => left.order - right.order);
+
+        return steps.length
+          ? [
+              ...steps,
+              { id: "review", title: "Проверка", order: 1000, questions: [] },
+            ]
+          : steps;
+      }
+
+      function isMissingValue(value) {
+        return (
+          value === null ||
+          value === undefined ||
+          value === "" ||
+          (Array.isArray(value) && value.length === 0)
+        );
+      }
+
+      function valuesEqual(actual, expected) {
+        if (Array.isArray(actual)) {
+          return actual.some((item) => valuesEqual(item, expected));
+        }
+
+        return String(actual ?? "") === String(expected ?? "");
+      }
+
+      function isQuestionVisible(question) {
+        if (question.is_active === false) {
+          return false;
+        }
+
+        const rule = question.visibility_rules;
+        if (!rule || typeof rule !== "object") {
+          return true;
+        }
+
+        const visibleIf =
+          rule.visible_if && typeof rule.visible_if === "object"
+            ? rule.visible_if
+            : rule.visibleIf && typeof rule.visibleIf === "object"
+              ? rule.visibleIf
+              : rule;
+
+        if (Array.isArray(visibleIf.all)) {
+          return visibleIf.all.every((item) => evaluateVisibilityRule(item));
+        }
+
+        if (Array.isArray(visibleIf.any)) {
+          return visibleIf.any.some((item) => evaluateVisibilityRule(item));
+        }
+
+        return evaluateVisibilityRule(visibleIf);
+      }
+
+      function evaluateVisibilityRule(rule) {
+        if (!rule || typeof rule !== "object") {
+          return true;
+        }
+
+        const field = typeof rule.field === "string" ? rule.field : "";
+        if (!field) {
+          return true;
+        }
+
+        const actual = state.answers[field];
+
+        if ("equals" in rule) {
+          return valuesEqual(actual, rule.equals);
+        }
+
+        if ("value" in rule) {
+          return valuesEqual(actual, rule.value);
+        }
+
+        if ("not_equals" in rule) {
+          return !valuesEqual(actual, rule.not_equals);
+        }
+
+        if (Array.isArray(rule.in)) {
+          return rule.in.some((expected) => valuesEqual(actual, expected));
+        }
+
+        if ("filled" in rule) {
+          return Boolean(rule.filled) === !isMissingValue(actual);
+        }
+
+        return true;
+      }
+
+      function activeVisibleQuestions(steps) {
+        const activeStep = steps[state.activeStepIndex] || null;
+
+        return activeStep ? activeStep.questions.filter(isQuestionVisible) : [];
+      }
+
+      function activeQuestionGroups(steps) {
+        const questions = activeVisibleQuestions(steps);
+        const activeStepId = (steps[state.activeStepIndex] || null)?.id;
+
+        if (activeStepId === "lighting") {
+          return groupDependentQuestions(
+            questions,
+            "has_extra_light",
+            new Set(["light_points", "light_points_custom"]),
+          );
+        }
+
+        if (activeStepId === "delivery") {
+          return groupDependentQuestions(
+            questions,
+            "delivery_date",
+            new Set(["delivery_time_window"]),
+          );
+        }
+
+        if (activeStepId === "profile") {
+          return groupDependentQuestions(
+            questions,
+            "companions_count",
+            new Set(["companions_who"]),
+          );
+        }
+
+        return questions.map((question) => [question]);
+      }
+
+      function groupDependentQuestions(questions, parentKey, dependentKeys) {
+        const groups = [];
+        let parentGroup = null;
+
+        for (const question of questions) {
+          if (question.key === parentKey) {
+            parentGroup = [question];
+            groups.push(parentGroup);
+            continue;
+          }
+
+          if (dependentKeys.has(question.key) && parentGroup) {
+            parentGroup.push(question);
+            continue;
+          }
+
+          groups.push([question]);
+        }
+
+        return groups;
+      }
+
+      function setAnswer(key, value) {
+        state.stepError = null;
+        state.answers = { ...state.answers, [key]: value };
+        render({ preserveFocus: true });
+      }
+
+      function setAnswerSilently(key, value) {
+        state.stepError = null;
+        state.answers = { ...state.answers, [key]: value };
+      }
+
+      function startService() {
+        state.service = {
+          id: "demo-recording-session",
+          status: "recording",
+          status_label: "Запись идет",
+          started_at: new Date().toISOString(),
+        };
+        openQuestionnaire();
+      }
+
+      function openQuestionnaire() {
+        state.response = {
+          id: "demo-response",
+          status: "in_progress",
+          answers: {},
+        };
+        state.answers = {};
+        state.activeStepIndex = 0;
+        state.visitedStepIndexes = [0];
+        state.finalValidationAttempted = false;
+        state.missingFieldPageIndex = 0;
+        state.currentReviewFieldIdentity = null;
+        state.stepError = null;
+        render();
+      }
+
+      function completeService() {
+        state.service = {
+          ...state.service,
+          status: "stopped",
+          status_label: "Остановлена",
+        };
+        render();
+      }
+
+      function validateCurrentStep() {
+        state.finalValidationAttempted = true;
+        state.stepError = null;
+        return true;
+      }
+
+      function collectMissingFields(steps) {
+        return steps.flatMap((step) =>
+          step.questions.filter(isQuestionVisible).flatMap((question) => {
+            if (isMissingValue(state.answers[question.key])) {
+              return [{ step, question, reason: "empty" }];
+            }
+
+            if (
+              (question.type === "tel" || question.type === "phone") &&
+              !isMissingValue(state.answers[question.key]) &&
+              !isValidKzPhone(state.answers[question.key])
+            ) {
+              return [{ step, question, reason: "phone" }];
+            }
+
+            return [];
+          }),
+        );
+      }
+
+      function goBack() {
+        state.stepError = null;
+        state.activeStepIndex = Math.max(0, state.activeStepIndex - 1);
+        markVisited(state.activeStepIndex);
+        render();
+      }
+
+      function goNext() {
+        const steps = buildSteps();
+
+        if (state.activeStepIndex >= steps.length - 1) {
+          if (!validateCurrentStep()) {
+            return;
+          }
+
+          state.response = {
+            ...state.response,
+            status: "completed",
+            answers: { ...state.answers },
+          };
+          render();
+          return;
+        }
+
+        const previous = state.activeStepIndex;
+        state.activeStepIndex = Math.min(
+          state.activeStepIndex + 1,
+          steps.length - 1,
+        );
+        markVisited(previous);
+        markVisited(state.activeStepIndex);
+        render();
+      }
+
+      function markVisited(index) {
+        if (!state.visitedStepIndexes.includes(index)) {
+          state.visitedStepIndexes = [...state.visitedStepIndexes, index];
+        }
+      }
+
+      function headerHtml(steps) {
+        const serviceLabel =
+          state.service?.status === "recording"
+            ? "Запись идет"
+            : state.service?.status_label || "Не начато";
+        const clientName =
+          readAnswer(state.answers.client_name) || "Клиент не указан";
+        const clientPhone =
+          formatKzPhone(state.answers.client_phone) || "Телефон не указан";
+        const chips = buildCheatSheet()
+          .map(
+            (chip) => `<span class="context-chip">${escapeHtml(chip)}</span>`,
+          )
+          .join("");
+
+        return `
+                    <section class="header">
+                        <div class="header-top">
+                            <div class="logo-box">${logoSvg()}</div>
+                            <div class="title-wrap">
+                                <h1>${escapeHtml(clientName)}</h1>
+                                <p class="header-subtitle">${escapeHtml(clientPhone)}</p>
+                                <div class="context-row">
+                                    ${chips || '<span class="header-subtitle">Заполните первый шаг — здесь появится краткая шпаргалка.</span>'}
+                                </div>
+                            </div>
+                            <span class="recording-badge">${escapeHtml(serviceLabel)}</span>
+                        </div>
+                    </section>
+                `;
+      }
+
+      function buildCheatSheet() {
+        return [
+          answerChip("Помещения", state.answers.rooms),
+          answerChipM2("Квадратура, м²", state.answers.area_m2),
+          ceilingChip(),
+          answerChip("Свет", state.answers.lighting_type),
+          answerChip("Товары", state.answers.goods),
+          answerChip("Получение", state.answers.delivery_type),
+        ].filter(Boolean);
+      }
+
+      function ceilingChip() {
+        const mode = readAnswer(state.answers.same_ceiling_height);
+        if (!mode) return null;
+
+        const value =
+          mode === "Одинаковая"
+            ? readAnswer(state.answers.ceiling_height_common)
+            : readAnswer(state.answers.same_ceiling_rooms);
+
+        return value ? `Потолок: ${mode}, ${value}` : `Потолок: ${mode}`;
+      }
+
+      function answerChip(label, value) {
+        const answer = readAnswer(value);
+        return answer ? `${label}: ${answer}` : null;
+      }
+
+      function answerChipM2(label, value) {
+        const answer = readAnswer(value);
+        return answer ? `${label}: ${answer}\u00A0м²` : null;
+      }
+
+      function readAnswer(value) {
+        if (Array.isArray(value))
+          return value.filter(Boolean).map(String).join(", ");
+        return typeof value === "string" || typeof value === "number"
+          ? String(value)
+          : "";
+      }
+
+      function infoCard(
+        label,
+        value,
+        accent = false,
+        mono = false,
+        muted = false,
+      ) {
+        return `
+                    <div class="info-card ${accent ? "accent" : ""}">
+                        <div class="info-label">${escapeHtml(label)}</div>
+                        <div class="info-value ${mono ? "mono" : ""} ${muted ? "muted" : ""}">
+                            ${escapeHtml(value)}
+                        </div>
+                    </div>
+                `;
+      }
+
+      function startServiceCardHtml() {
+        return `
+                    <section class="progress-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Начать обслуживание</h2>
+                            <p class="card-description">
+                                Запускается обслуживание, запись и сразу открывается анкета.
+                            </p>
+                        </div>
+                        <div class="card-content">
+                            <button class="button fit" type="button" data-action="start-service">
+                                ${icon("play")}
+                                Начать обслуживание
+                            </button>
+                        </div>
+                    </section>
+                `;
+      }
+
+      function wizardHtml(steps) {
+        const activeStep = steps[state.activeStepIndex] || null;
+        const progressPercent = steps.length
+          ? Math.round(((state.activeStepIndex + 1) / steps.length) * 100)
+          : 0;
+
+        if (!activeStep) {
+          return `
+                        <section class="card">
+                            <div class="card-content" style="padding-top: 1rem;">
+                                <p class="card-description">В анкете нет активных вопросов.</p>
+                            </div>
+                        </section>
+                    `;
+        }
+
+        return `
+                    <div class="wizard-grid">
+                        <section class="card">
+                            ${progressPanelHtml(steps, progressPercent)}
+                            ${wizardActionsHtml(steps)}
+                            <div class="wizard-card-head">
+                                <div class="wizard-card-head-meta">
+                                    <p class="card-description">Шаг ${state.activeStepIndex + 1} из ${steps.length}</p>
+                                    <h2 class="card-title large">${escapeHtml(activeStep.title)}</h2>
+                                </div>
+                                <span class="badge">${progressPercent}%</span>
+                            </div>
+                            <div class="card-content grid">
+                                ${state.stepError ? `<div class="alert">${escapeHtml(state.stepError)}</div>` : ""}
+                                ${missingFieldsPanelHtml(steps)}
+                                ${questionsGridHtml(activeQuestionGroups(steps))}
+                            </div>
+                        </section>
+                    </div>
+                `;
+      }
+
+      function progressPanelHtml(steps, progressPercent) {
+        const missingFields = collectMissingFields(steps);
+        return `
+                    <div class="progress-content">
+                        <div class="progress-track">
+                            <div class="progress-bar" style="width: ${progressPercent}%"></div>
+                        </div>
+                        <div class="step-list" style="--step-count: ${steps.length}">
+                            ${steps
+                              .map((step, index) => {
+                                const missingCount =
+                                  step.id === "review"
+                                    ? missingFields.length
+                                    : missingFields.filter(
+                                        (item) => item.step.id === step.id,
+                                      ).length;
+                                const shouldShowMissing =
+                                  missingCount > 0 &&
+                                  (state.finalValidationAttempted ||
+                                    state.visitedStepIndexes.some(
+                                      (visited) => visited > index,
+                                    ));
+                                const status =
+                                  index === state.activeStepIndex
+                                    ? "current"
+                                    : shouldShowMissing
+                                      ? "missing"
+                                      : index < state.activeStepIndex
+                                        ? "done"
+                                        : "";
+
+                                return `
+                                        <div class="step-item ${status}">
+                                            <span class="step-title">${index + 1}. ${escapeHtml(shortStepTitle(step.title))}</span>
+                                            ${shouldShowMissing ? `<span class="missing-count">${missingCount}</span>` : ""}
+                                        </div>
+                                    `;
+                              })
+                              .join("")}
+                        </div>
+                    </div>
+                `;
+      }
+
+      function missingFieldsPanelHtml(steps) {
+        const missing = collectMissingFields(steps);
+        if (state.activeStepIndex < steps.length - 1) {
+          return "";
+        }
+
+        const reviewFields = buildReviewFields(
+          steps,
+          missing,
+          state.currentReviewFieldIdentity,
+        );
+
+        if (reviewFields.length === 0) {
+          state.currentReviewFieldIdentity = null;
+          state.missingFieldPageIndex = 0;
+          return "";
+        }
+
+        const currentIdentity =
+          state.currentReviewFieldIdentity ||
+          reviewFieldIdentity(reviewFields[0]);
+        const item =
+          reviewFields.find(
+            (field) => reviewFieldIdentity(field) === currentIdentity,
+          ) || reviewFields[0];
+        const currentIndex = Math.max(
+          0,
+          reviewFields.findIndex(
+            (field) => reviewFieldIdentity(field) === reviewFieldIdentity(item),
+          ),
+        );
+
+        state.currentReviewFieldIdentity = reviewFieldIdentity(item);
+        state.missingFieldPageIndex = currentIndex;
+
+        return `
+                    <div class="missing-panel">
+                        <div class="missing-panel-title">Можно дозаполнить пропущенные поля</div>
+                        <div class="missing-pager">
+                            <span>Поле ${currentIndex + 1} из ${reviewFields.length}</span>
+                            <span class="pager-actions">
+                                <button class="button secondary tiny" type="button" data-missing-page="prev" ${currentIndex === 0 ? "disabled" : ""}>Пред.</button>
+                                <button class="button secondary tiny" type="button" data-missing-page="next" ${currentIndex >= reviewFields.length - 1 ? "disabled" : ""}>След.</button>
+                            </span>
+                        </div>
+                        <div class="missing-list">
+                            ${
+                              item
+                                ? `
+                                <div class="missing-item">
+                                    <div class="missing-item-meta">${escapeHtml(item.step.title)}${item.reason === "phone" ? " · проверьте номер" : ""}</div>
+                                    ${questionHtml(item.question)}
+                                </div>
+                            `
+                                : ""
+                            }
+                        </div>
+                    </div>
+                `;
+      }
+
+      function buildReviewFields(steps, missing, currentIdentity) {
+        const fieldsByKey = new Map(
+          missing.map((field) => [reviewFieldIdentity(field), field]),
+        );
+
+        if (currentIdentity && !fieldsByKey.has(currentIdentity)) {
+          const currentField = findReviewFieldByIdentity(steps, currentIdentity);
+
+          if (currentField) {
+            fieldsByKey.set(currentIdentity, currentField);
+          }
+        }
+
+        return [...fieldsByKey.values()].sort(
+          (left, right) =>
+            reviewFieldOrder(steps, left) - reviewFieldOrder(steps, right),
+        );
+      }
+
+      function findReviewFieldByIdentity(steps, identity) {
+        const [stepId, questionKey] = String(identity).split(":");
+        const step = steps.find((item) => item.id === stepId);
+        const question = step?.questions.find((item) => item.key === questionKey);
+
+        if (!step || !question) {
+          return null;
+        }
+
+        return { step, question, reason: "empty" };
+      }
+
+      function reviewFieldIdentity(field) {
+        return `${field.step.id}:${field.question.key}`;
+      }
+
+      function reviewFieldOrder(steps, field) {
+        let order = 0;
+
+        for (const step of steps) {
+          for (const question of step.questions) {
+            if (step.id === field.step.id && question.key === field.question.key) {
+              return order;
+            }
+
+            order += 1;
+          }
+        }
+
+        return Number.MAX_SAFE_INTEGER;
+      }
+
+      function shortStepTitle(title) {
+        return String(title)
+          .replace("Высота потолков", "Потолки")
+          .replace("Освещение и квадратура", "Свет")
+          .replace("Категории товаров", "Товары")
+          .replace("Профиль клиента", "Профиль")
+          .replace("Источник клиента", "Источник")
+          .replace("Получение заказа", "Получение");
+      }
+
+      function questionGroupHtml(questions) {
+        if (questions.length === 1) {
+          return questionHtml(questions[0]);
+        }
+
+        return `
+                    <div class="question-group">
+                        ${questions.map((question) => questionHtml(question, true)).join("")}
+                    </div>
+                `;
+      }
+
+      function questionColumnsHtml(questionGroups) {
+        const columnCount = effectiveQuestionColumnCount(questionGroups);
+        const columns = Array.from({ length: columnCount }, () => []);
+
+        questionGroups.forEach((group, index) => {
+          columns[index % columnCount].push(group);
+        });
+
+        return columns
+          .map(
+            (column) => `
+                    <div class="questions-column">
+                        ${column.map(questionGroupHtml).join("")}
+                    </div>
+                `,
+          )
+          .join("");
+      }
+
+      function questionsGridHtml(questionGroups) {
+        return `
+                    <div class="questions-grid" style="--question-columns: ${effectiveQuestionColumnCount(questionGroups)}">
+                        ${questionColumnsHtml(questionGroups)}
+                    </div>
+                `;
+      }
+
+      function effectiveQuestionColumnCount(questionGroups) {
+        return Math.min(
+          questionColumnCount(),
+          Math.max(1, questionGroups.length),
+        );
+      }
+
+      function questionColumnCount() {
+        if (window.innerWidth >= 1024) {
+          return 3;
+        }
+
+        if (window.innerWidth >= 768) {
+          return 2;
+        }
+
+        return 1;
+      }
+
+      function questionHtml(question, embedded = false) {
+        return `
+                    <div class="question ${embedded ? "embedded" : ""}">
+                        ${question.config?.hide_title ? "" : questionLabelHtml(question)}
+                        ${question.hint ? `<p class="hint">${escapeHtml(question.hint)}</p>` : ""}
+                        ${questionControlHtml(question)}
+                    </div>
+                `;
+      }
+
+      function questionLabelHtml(question) {
+        return `
+                    <label class="question-label" for="${escapeHtml(question.key)}">
+                        <span>${escapeHtml(question.title)}</span>
+                        ${question.is_required ? '<span class="required">*</span>' : ""}
+                    </label>
+                `;
+      }
+
+      function questionControlHtml(question) {
+        const value = state.answers[question.key];
+        const options = Array.isArray(question.config?.options)
+          ? question.config.options.map(String)
+          : [];
+
+        if (question.type === "select") {
+          return `
+                        <select class="select" id="${escapeHtml(question.key)}" data-key="${escapeHtml(question.key)}">
+                            <option value="">Выберите</option>
+                            ${options
+                              .map(
+                                (option) => `
+                                        <option value="${escapeHtml(option)}" ${String(value ?? "") === option ? "selected" : ""}>
+                                            ${escapeHtml(option)}
+                                        </option>
+                                    `,
+                              )
+                              .join("")}
+                        </select>
+                    `;
+        }
+
+        if (question.type === "multi_select" || question.type === "checkbox") {
+          const current = Array.isArray(value) ? value.map(String) : [];
+          return `
+                        <div class="choices-grid">
+                            ${options
+                              .map((option) => {
+                                const selected = current.includes(option);
+
+                                return `
+                                        <button class="choice ${selected ? "selected" : ""}" type="button" data-choice="multi" data-key="${escapeHtml(question.key)}" data-value="${escapeHtml(option)}" aria-pressed="${selected ? "true" : "false"}">
+                                            <span class="choice-icon ${selected ? "" : "empty"}">${icon("check")}</span>
+                                            <span>${escapeHtml(option)}</span>
+                                        </button>
+                                    `;
+                              })
+                              .join("")}
+                        </div>
+                    `;
+        }
+
+        if (question.type === "radio") {
+          return `
+                        <div class="choices">
+                            ${options
+                              .map((option) => {
+                                const selected = String(value ?? "") === option;
+
+                                return `
+                                        <button class="choice ${selected ? "selected" : ""}" type="button" data-choice="single" data-key="${escapeHtml(question.key)}" data-value="${escapeHtml(option)}" aria-pressed="${selected ? "true" : "false"}">
+                                            <span class="choice-icon ${selected ? "" : "empty"}">${icon("check")}</span>
+                                            <span>${escapeHtml(option)}</span>
+                                        </button>
+                                    `;
+                              })
+                              .join("")}
+                        </div>
+                    `;
+        }
+
+        if (question.type === "boolean") {
+          return `
+                        <label class="boolean-label">
+                            <input class="checkbox" type="checkbox" data-key="${escapeHtml(question.key)}" ${Boolean(value) ? "checked" : ""} />
+                            <span>${escapeHtml(question.title)}</span>
+                        </label>
+                    `;
+        }
+
+        if (question.type === "textarea") {
+          return `
+                        <textarea class="textarea" id="${escapeHtml(question.key)}" data-key="${escapeHtml(question.key)}" placeholder="${escapeHtml(question.config?.placeholder || "")}">${escapeHtml(value ?? "")}</textarea>
+                    `;
+        }
+
+        if (question.type === "tel" || question.type === "phone") {
+          const rawValue = value ?? "";
+          return `
+                        <div class="phone-field">
+                            <span class="phone-prefix">+7</span>
+                            <input class="input phone-input" id="${escapeHtml(question.key)}" data-key="${escapeHtml(question.key)}" autocomplete="tel" inputmode="numeric" pattern="[0-9]*" maxlength="10" type="text" placeholder="" value="${escapeHtml(stripKzPrefix(rawValue))}" />
+                        </div>
+                    `;
+        }
+
+        if (question.type === "number") {
+          return `
+                        <input class="input" id="${escapeHtml(question.key)}" data-key="${escapeHtml(question.key)}" data-question-type="number" inputmode="numeric" pattern="[0-9]*" type="text" placeholder="${escapeHtml(question.config?.placeholder || "")}" value="${escapeHtml(value ?? "")}" />
+                    `;
+        }
+
+        if (question.type === "date" || question.type === "email") {
+          return `
+                        <input class="input" id="${escapeHtml(question.key)}" data-key="${escapeHtml(question.key)}" type="${question.type}" placeholder="${escapeHtml(question.config?.placeholder || "")}" value="${escapeHtml(value ?? "")}" />
+                    `;
+        }
+
+        return `
+                    <input class="input" id="${escapeHtml(question.key)}" data-key="${escapeHtml(question.key)}" type="text" placeholder="${escapeHtml(question.config?.placeholder || "")}" value="${escapeHtml(value ?? "")}" />
+                `;
+      }
+
+      function wizardActionsHtml(steps) {
+        const isFirstStep = state.activeStepIndex === 0;
+        const isLastStep = state.activeStepIndex >= steps.length - 1;
+
+        return `
+                    <div class="actions">
+                        <button class="button secondary" type="button" data-action="back" ${isFirstStep ? "disabled" : ""}>
+                            ${icon("chevronLeft")}
+                            <span>Назад</span>
+                        </button>
+                        <button class="button" type="button" data-action="next">
+                            ${icon("chevronRight")}
+                            <span>${isLastStep ? "Завершить анкету" : "Далее"}</span>
+                        </button>
+                    </div>
+                `;
+      }
+
+      function completedCardHtml() {
+        return `
+                    <section class="card">
+                        <div class="card-header">
+                            <h2 class="card-title large icon-title">
+                                <span class="icon success">${icon("check")}</span>
+                                Анкета завершена
+                            </h2>
+                            <p class="card-description">
+                                Обслуживание можно завершить отдельно после окончания общения с клиентом.
+                            </p>
+                        </div>
+                        ${
+                          state.service?.status === "recording"
+                            ? `<div class="card-content">
+                                    <button class="button fit" type="button" data-action="complete-service">
+                                        ${icon("check")}
+                                        Завершить обслуживание
+                                    </button>
+                                </div>`
+                            : ""
+                        }
+                    </section>
+                `;
+      }
+
+      function captureFocusState() {
+        const activeElement = document.activeElement;
+
+        if (!activeElement || !app.contains(activeElement)) {
+          return null;
+        }
+
+        const key = activeElement.dataset?.key;
+
+        if (!key) {
+          return null;
+        }
+
+        const canSelect =
+          typeof activeElement.selectionStart === "number" &&
+          typeof activeElement.selectionEnd === "number";
+
+        return {
+          key,
+          selectionStart: canSelect ? activeElement.selectionStart : null,
+          selectionEnd: canSelect ? activeElement.selectionEnd : null,
+          scrollTop:
+            typeof activeElement.scrollTop === "number"
+              ? activeElement.scrollTop
+              : null,
+        };
+      }
+
+      function restoreFocusState(focusState) {
+        if (!focusState) {
+          return;
+        }
+
+        const control = [...app.querySelectorAll("[data-key]")].find(
+          (element) => element.dataset.key === focusState.key,
+        );
+
+        if (!control) {
+          return;
+        }
+
+        control.focus({ preventScroll: true });
+
+        if (
+          focusState.selectionStart !== null &&
+          focusState.selectionEnd !== null &&
+          typeof control.setSelectionRange === "function"
+        ) {
+          try {
+            control.setSelectionRange(
+              focusState.selectionStart,
+              focusState.selectionEnd,
+            );
+          } catch {
+            // Some input types, for example date, do not support selection ranges.
+          }
+        }
+
+        if (focusState.scrollTop !== null) {
+          control.scrollTop = focusState.scrollTop;
+        }
+      }
+
+      function render(options = {}) {
+        const focusState = options.preserveFocus ? captureFocusState() : null;
+        const scroller = document.querySelector(".webview-main");
+        const scrollTop = scroller ? scroller.scrollTop : 0;
+        const steps = buildSteps();
+        const blocks = [headerHtml(steps)];
+
+        if (!state.service) {
+          blocks.push(startServiceCardHtml());
+        } else if (state.response.status !== "completed") {
+          blocks.push(wizardHtml(steps));
+        } else {
+          blocks.push(completedCardHtml());
+        }
+
+        app.innerHTML = blocks.join("");
+
+        if (scroller) {
+          scroller.scrollTop = scrollTop;
+        }
+
+        restoreFocusState(focusState);
+      }
+
+      app.addEventListener("click", (event) => {
+        const actionButton = event.target.closest("[data-action]");
+        if (actionButton) {
+          const action = actionButton.dataset.action;
+
+          if (action === "start-service") startService();
+          if (action === "back") goBack();
+          if (action === "next") goNext();
+          if (action === "complete-service") completeService();
+          return;
+        }
+
+        const missingPageButton = event.target.closest("[data-missing-page]");
+        if (missingPageButton) {
+          const direction = missingPageButton.dataset.missingPage;
+          const steps = buildSteps();
+          const reviewFields = buildReviewFields(
+            steps,
+            collectMissingFields(steps),
+            state.currentReviewFieldIdentity,
+          );
+          const currentIndex = Math.max(
+            0,
+            reviewFields.findIndex(
+              (field) =>
+                reviewFieldIdentity(field) ===
+                state.currentReviewFieldIdentity,
+            ),
+          );
+          const nextIndex = Math.max(
+            0,
+            Math.min(
+              currentIndex + (direction === "next" ? 1 : -1),
+              Math.max(0, reviewFields.length - 1),
+            ),
+          );
+
+          state.currentReviewFieldIdentity = reviewFields[nextIndex]
+            ? reviewFieldIdentity(reviewFields[nextIndex])
+            : null;
+          state.missingFieldPageIndex = nextIndex;
+          render();
+          return;
+        }
+
+        const choice = event.target.closest("[data-choice]");
+        if (!choice) {
+          return;
+        }
+
+        const key = choice.dataset.key;
+        const value = choice.dataset.value;
+
+        if (choice.dataset.choice === "single") {
+          setAnswer(key, value);
+          return;
+        }
+
+        const current = Array.isArray(state.answers[key])
+          ? state.answers[key].map(String)
+          : [];
+        const next = current.includes(value)
+          ? current.filter((item) => item !== value)
+          : [...current, value];
+
+        setAnswer(key, next);
+      });
+
+      app.addEventListener("beforeinput", (event) => {
+        const control = event.target.closest("[data-key]");
+        if (!control || !isDigitOnlyControl(control)) {
+          return;
+        }
+
+        if (
+          typeof event.data === "string" &&
+          event.data !== "" &&
+          /\D/.test(event.data)
+        ) {
+          event.preventDefault();
+        }
+      });
+
+      app.addEventListener("paste", (event) => {
+        const control = event.target.closest("[data-key]");
+        if (!control || !isDigitOnlyControl(control)) {
+          return;
+        }
+
+        event.preventDefault();
+        const pastedText = event.clipboardData.getData("text");
+
+        if (isPhoneControl(control)) {
+          const nextValue = normalizeKzPhoneInput(pastedText);
+          control.value = stripKzPrefix(nextValue);
+          setAnswerSilently(control.dataset.key, nextValue);
+          return;
+        }
+
+        const nextValue = pastedText.replace(/\D/g, "");
+        control.value = nextValue;
+        setAnswerSilently(control.dataset.key, nextValue);
+      });
+
+      app.addEventListener("input", (event) => {
+        const control = event.target.closest("[data-key]");
+        if (!control) {
+          return;
+        }
+
+        if (
+          control.matches("input[type='checkbox']") &&
+          control.closest(".boolean-label")
+        ) {
+          setAnswer(control.dataset.key, control.checked);
+          return;
+        }
+
+        let nextValue;
+
+        if (isPhoneControl(control)) {
+          nextValue = normalizeKzPhoneInput(control.value);
+          control.value = stripKzPrefix(nextValue);
+        } else if (
+          control.matches("input[inputmode='numeric']") ||
+          control.dataset.questionType === "number"
+        ) {
+          nextValue = control.value.replace(/\D/g, "");
+          control.value = nextValue;
+        } else {
+          nextValue = control.value;
+        }
+
+        setAnswerSilently(control.dataset.key, nextValue);
+      });
+
+      app.addEventListener("focusout", (event) => {
+        const control = event.target.closest("[data-key]");
+        if (
+          !control ||
+          control.matches("select") ||
+          control.matches("input[type='checkbox']")
+        ) {
+          return;
+        }
+
+        window.setTimeout(() => render({ preserveFocus: false }), 120);
+      });
+
+      app.addEventListener("change", (event) => {
+        const control = event.target.closest("select[data-key]");
+        if (!control) {
+          return;
+        }
+
+        setAnswer(control.dataset.key, control.value);
+      });
+
+      let resizeRenderTimer = null;
+      window.addEventListener("resize", () => {
+        window.clearTimeout(resizeRenderTimer);
+        resizeRenderTimer = window.setTimeout(() => render(), 100);
+      });
+
+      render();
+
+      function isPhoneControl(control) {
+        return control.matches(".phone-input");
+      }
+
+      function isDigitOnlyControl(control) {
+        return (
+          isPhoneControl(control) ||
+          control.matches("input[inputmode='numeric']") ||
+          control.dataset.questionType === "number"
+        );
+      }
+    </script>
+  </body>
+</html>
